@@ -1,3 +1,5 @@
+import EvmYul.FFI.Keccak
+
 namespace ffi
 
 @[extern "sha256"]
@@ -19,8 +21,10 @@ def BLAKE2 (d : ByteArray) : Except String ByteArray := do
 def ByteArray.zeroes (n : USize) : ByteArray :=
   ⟨Array.replicate n.toNat 0⟩
 
+-- Proofs see this body, and compiled code calls `keccak256`, so the two must agree.
 @[extern "keccak256"]
-opaque keccak256 (input : @& ByteArray) (len : USize) : ByteArray
+def keccak256 (input : @& ByteArray) (_len : USize) : ByteArray :=
+  Keccak.hash input
 
 def KECCAK256 (d : ByteArray) : Except String ByteArray :=
   pure <| keccak256 d d.size.toUSize
